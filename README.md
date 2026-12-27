@@ -1,27 +1,27 @@
 # AI/ML Revision Notes
 
-पढ़ाई आसान करने के लिए बनाए गए lecture-wise AI/ML engineering notes (Hinglish में).
+Lecture-wise AI/ML engineering notes, made to make studying easier. Available in **Hinglish** and **English** (switch with the button in the top bar).
 
 **Live site:** https://crazyshubham.github.io/aiml-revision-notes/
 
-## क्या मिलेगा
+## What you get
 
 - 114 lectures: Python, OOP, NumPy, Pandas, Visualization, Data Analysis, SQL, Statistics, Math, Machine Learning
-- हर topic का concept, code और interview questions
-- Animations और flow diagrams से समझाया गया
-- Sequence mode (course के क्रम में) और Priority mode (interview के हिसाब से)
-- Progress checkbox, अपने notes, study plan, flashcards, search और dark mode
-- कुछ extra bonus lectures: K-Means, PCA, ML pipeline और interview roadmap
+- Concepts, code and interview questions for the topics
+- Animations and flow diagrams
+- Sequence mode (course order) and Priority mode (interview importance)
+- Progress rings, checkboxes, personal notes, study plan, flashcards, search and dark mode
+- A few bonus lectures: K-Means, PCA, ML pipeline and an interview roadmap
 
-आपकी progress और notes सिर्फ़ आपके browser में save होते हैं।
+Your progress and notes are saved only in your own browser.
 
-## अपने computer पर चलाना
+## Run it locally
 
-Repo download करके `index.html` को browser में खोलें। किसी install की ज़रूरत नहीं।
+Download the repository and open `index.html` in a browser. Nothing to install.
 
 ## Credits
 
-- **Course और original notes:** CampusX
+- **Course and original notes:** CampusX
 - **Notes website:** [crazyshubham](https://github.com/crazyshubham)
 
-यह पढ़ाई के लिए बनाया गया एक अनौपचारिक (unofficial) revision resource है, CampusX की official website नहीं। पूरा course सीखने के लिए CampusX को follow करें।
+This is an unofficial revision resource for study purposes, not an official CampusX website. Follow CampusX to learn the full course.

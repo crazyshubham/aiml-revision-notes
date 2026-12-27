@@ -109,3 +109,10 @@ details.mod{border-radius:10px;margin:2px 0}details.mod[open]{background:var(--b
 .nav a{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 16px;box-shadow:var(--shadow);max-width:48%}
 @media(max-width:850px){main{margin-left:0;padding-inline:14px}header .brand{font-size:15px}h1{font-size:23px}}
 @media print{body{background:#fff}main{padding-inline:0}}
+
+.mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;margin:12px 0 22px}
+.modc{display:flex;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;color:var(--ink);box-shadow:var(--shadow);transition:transform .15s,border-color .15s}
+.modc:hover{transform:translateY(-3px);border-color:var(--acc)}
+.modc b{line-height:1.35;display:block}
+.ring{flex:0 0 56px;height:56px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--acc) calc(var(--p)*1%),var(--soft) 0)}
+.ring span{width:44px;height:44px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:12px;font-weight:700}
