@@ -8,7 +8,7 @@ Lecture-wise AI/ML engineering notes, made to make studying easier. Available in
 
 - 114 lectures: Python, OOP, NumPy, Pandas, Visualization, Data Analysis, SQL, Statistics, Math, Machine Learning
 - Short notes, code and interview questions for the topics
-- Full theory with real-world examples and explained code for the Regression, Bias-Variance and Regularization lectures
+- Full theory for all 114 lectures: real-world examples, worked numbers and code explained line by line
 - Animations and flow diagrams
 - Sequence mode (course order) and Priority mode (interview importance)
 - Progress rings, checkboxes, personal notes, study plan, flashcards, search and dark mode
