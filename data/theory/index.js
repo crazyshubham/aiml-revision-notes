@@ -1,1 +1,1 @@
-window.THEORY=["ev01", "ev02", "knn01", "knn02", "lr01", "lr02", "mle01", "lr03", "ml01", "ml02", "ml03", "ml04", "nb01", "nb02", "nb03", "svm01", "svm02", "svm03", "svm04", "svm05"];
+window.THEORY=["ev01", "ev02", "knn01", "knn02", "lr01", "lr02", "mle01", "lr03", "ml01", "ml02", "ml03", "ml04", "nb01", "nb02", "nb03", "svm01", "svm02", "svm03", "svm04", "svm05", "dt01", "dt02", "dt03", "rf01", "rf02"];
