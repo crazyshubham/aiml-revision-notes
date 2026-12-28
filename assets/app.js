@@ -18,7 +18,9 @@ window.N=(id,text)=>{NOTES[id]=text}; window.NE=(id,text)=>{EN[id]=text}; window
 function load(src){return new Promise(r=>{const s=document.createElement("script");s.src=src;s.onload=()=>r(true);s.onerror=()=>r(false);document.head.appendChild(s)})}
 const cache={};
 const once=src=>cache[src]||(cache[src]=load(src));
-const needNotes=id=>Promise.all([once(`data/notes/${id}.js`),S.lang==="en"?once(`data/notes_en/${id}.js`):0]);
+const TH_={}; window.TH=(id,hi,en)=>{TH_[id]={hi,en}};
+const hasTheory=id=>(window.THEORY||[]).includes(id);
+const needNotes=id=>Promise.all([hasTheory(id)?once(`data/theory/${id}.js`):0,once(`data/notes/${id}.js`),S.lang==="en"?once(`data/notes_en/${id}.js`):0]);
 /* ---------- mini markdown ---------- */
 const inline=s=>esc(s).replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/\[\[([a-z0-9]+)\]\]/g,(m,i)=>BY[i]?`<a href="#/l/${i}">${esc(BY[i].t)}</a>`:m);
 function codeBlock(lang,lines){
@@ -75,7 +77,7 @@ function priorityOrder(){
   return [...L].sort((a,b)=>r(a)-r(b));
 }
 /* ---------- views ---------- */
-let cur=null,tab="concept",token=0;
+let cur=null,tab="theory",token=0;
 function home(){
   const c=p=>L.filter(l=>l.p===p), d=a=>a.filter(l=>S.done[l.id]).length;
   const next=(S.mode==="pri"?priorityOrder().sort((a,b)=>a.p-b.p):L).find(l=>!S.done[l.id]);
@@ -93,20 +95,24 @@ async function lecture(id,want){
   const my=++token; cur=id;S.last=id;save();tree(); if(want)tab=want;
   await needNotes(id); if(my!==token)return;
   const src=note(id), p=src?parts(src):{};
-  const tabs=[["concept","📘 Concept"],["code","💻 Code"],["run","▶ Example & Run"],["interview","🎯 Interview"]].filter(([k])=>p[k]&&p[k].trim());
+  const tabs=[["concept",hasTheory(id)?"⚡ Short Notes":"📘 Concept"],["code","💻 Code"],["run","▶ Example & Run"],["interview","🎯 Interview"]].filter(([k])=>p[k]&&p[k].trim());
   if(l.pages.length)tabs.push(["orig","🖼 Original Notes"],["raw","📄 Original Text"]);
-  if(!tabs.some(t=>t[0]===tab))tab=tabs.length?tabs[0][0]:"concept";
+  if(TH_[id]){p.theory=TH_[id][S.lang];tabs.unshift(["theory",T("📖 Full Theory","📖 Full Theory")])}
+  const act=tabs.some(t=>t[0]===tab)?tab:tabs.length?tabs[0][0]:"concept";
   const idx=L.indexOf(l),prev=L[idx-1],nxt=L[idx+1];
-  main.innerHTML=`<div class="mut">${esc(l.mod)} · Lecture ${idx+1}/${L.length} <span class="tag P${l.p}">${PN[l.p]}</span></div><h1>${esc(l.t)}</h1>
-  <div class="bar2"><label><input type="checkbox" data-done="${id}" ${S.done[id]?"checked":""}${T("> Ye lecture complete</label>","> Lecture complete</label>")}<button data-star="${id}">${S.star[id]?T("⭐ Revise list me","⭐ In revise list"):T("☆ Baad me revise","☆ Revise later")}</button><button data-plan="${id}">${S.plan.includes(id)?T("✓ Plan me hai","✓ In plan"):"+ Study plan"}</button></div>
-  <div class="tabs">${tabs.map(([k,n])=>`<button data-tab="${k}" class="${k===tab?"on":""}">${n}</button>`).join("")}</div>
+  main.innerHTML=`<div class="crumb">${esc(l.mod)} · Lecture ${idx+1}/${L.length} <span class="tag P${l.p}">${PN[l.p]}</span></div><h1>${esc(l.t)}</h1>
+  <div class="actions"><label><input type="checkbox" data-done="${id}" ${S.done[id]?"checked":""}${T("> Ye lecture complete</label>","> Lecture complete</label>")}<button data-star="${id}">${S.star[id]?T("⭐ Revise list me","⭐ In revise list"):T("☆ Baad me revise","☆ Revise later")}</button><button data-plan="${id}">${S.plan.includes(id)?T("✓ Plan me hai","✓ In plan"):"+ Study plan"}</button></div>
+  <div class="tabs">${tabs.map(([k,n])=>`<button data-tab="${k}" class="${k===act?"on":""}">${n}</button>`).join("")}</div>
   <div id="body"></div>
   <h3>${T("📝 Is lecture par mere notes","📝 My notes on this lecture")}</h3><textarea id="mynote" data-id="${id}" placeholder=T("Jo samajh aaya / doubt yahan likho – apne aap save hota hai","Write what you understood or your doubts – saves automatically")>${esc(S.note[id]||"")}</textarea>
   <div class="nav">${prev?`<a href="#/l/${prev.id}">← ${esc(prev.t)}</a>`:"<span></span>"}${nxt?`<a href="#/l/${nxt.id}">${esc(nxt.t)} →</a>`:""}</div>`;
   const body=$("#body");
-  if(tab==="orig"){LB=pageList(l);body.innerHTML=`<p class="mut">${LB.length} pages · kisi page par click karke bada dekho (← → se aage-peeche).</p><div class="pages">${LB.map((g,i)=>`<figure><img loading="lazy" src="${g.src}" data-lb="${i}" alt="${g.cap}"><figcaption>${g.cap}</figcaption></figure>`).join("")}</div>`}
-  else if(tab==="raw"){body.innerHTML=T("<p>Load ho raha hai…</p>","<p>Loading…</p>");await once(`data/raw/${id}.js`);if(my!==token)return;body.innerHTML=`<p class="mut">PDF se seedha nikala text (copy karne ke liye). Layout/diagram ke liye Original Notes dekho.</p><pre class="raw">${esc(RAWS[id]||"")}</pre>`}
-  else body.innerHTML=p[tab]?md(p[tab],id+"."+tab):T("<div class='card'>Is lecture ke notes abhi likhe nahi gaye. Original Notes tab dekh sakte ho.</div>","<div class='card'>No notes for this lecture yet.</div>");
+  if(act==="orig"){LB=pageList(l);body.innerHTML=`<p class="mut">${LB.length} pages · kisi page par click karke bada dekho (← → se aage-peeche).</p><div class="pages">${LB.map((g,i)=>`<figure><img loading="lazy" src="${g.src}" data-lb="${i}" alt="${g.cap}"><figcaption>${g.cap}</figcaption></figure>`).join("")}</div>`}
+  else if(act==="raw"){body.innerHTML=T("<p>Load ho raha hai…</p>","<p>Loading…</p>");await once(`data/raw/${id}.js`);if(my!==token)return;body.innerHTML=`<p class="mut">PDF se seedha nikala text (copy karne ke liye). Layout/diagram ke liye Original Notes dekho.</p><pre class="raw">${esc(RAWS[id]||"")}</pre>`}
+  else body.innerHTML=p[act]?md(p[act],id+"."+act):T("<div class='card'>Is lecture ke notes abhi likhe nahi gaye. Original Notes tab dekh sakte ho.</div>","<div class='card'>No notes for this lecture yet.</div>");
+  if(act!=="orig"&&act!=="raw")body.className="sheet";
+  const hs=[...body.querySelectorAll("h2")];
+  if(hs.length>3){const d=document.createElement("details");d.className="toc";d.open=true;d.innerHTML=`<summary>${T("Is page par","On this page")}</summary>`;hs.forEach(h=>{const x=document.createElement("a");x.textContent=[...h.childNodes].filter(n=>n.nodeType!==1||!n.classList.contains("sec-tools")).map(n=>n.textContent).join("");x.onclick=()=>h.scrollIntoView({block:"start"});d.appendChild(x)});body.prepend(d)}
   if(window.mountAnims)mountAnims(body);
 }
 function gallery(id){
@@ -154,7 +160,7 @@ async function search(q){
 }
 function route(){
   token++; const [,v,id]=location.hash.split("/"); document.body.classList.remove("side");
-  if(v==="l"){if(id!==cur)tab="concept";lecture(id);window.scrollTo(0,0);return}
+  if(v==="l"){if(id!==cur)tab="theory";lecture(id);window.scrollTo(0,0);return}
   cur=null;tree();window.scrollTo(0,0);
   ({gallery:()=>gallery(id),plan,notes:mynotes,revise}[v]||home)();
 }
